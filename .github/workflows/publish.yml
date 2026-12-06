@@ -16,6 +16,6 @@ jobs:
           git config user.name zoemon-lab
           git config user.email zoemon-lab@users.noreply.github.com
           git switch --orphan gh-pages-new
-          git checkout main -- index.html engine.js skills.js manifest.json sw.js icon-192.png icon-512.png apple-touch-icon.png
+          git checkout main -- index.html manifest.json sw.js icon-192.png icon-512.png apple-touch-icon.png
           git commit -q -m "リコユビ を公開"
           git push -f origin gh-pages-new:gh-pages
