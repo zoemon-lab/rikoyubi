@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>リコユビ｜リコーダーの指づかいと音</title>
+<meta name="description" content="リコーダーの指づかいと音がすぐ分かるアプリ。音をえらぶと指づかいが出て音がなる。指づかいからも音が分かる。ソプラノ・アルト、バロック式・ジャーマン式。">
+<meta name="theme-color" content="#c0703a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="リコユビ">
+<style>
+:root{
+  --bg:#fbf6ee;--card:#fff;--ink:#3b2f27;--sub:#8a7a6c;--line:#e8dccb;
+  --wood:#c0703a;--wood2:#8f4f25;--ivory:#fffaf0;--hole:#3b2f27;--ok:#2e9d6b;--ng:#d9473b;
+  --c0:#f26b6b;--c1:#f5a04a;--c2:#f2c94c;--c3:#6cc070;--c4:#4fb8d8;--c5:#5b7fe0;--c6:#a274d6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Meiryo",system-ui,sans-serif}
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--wood);color:#fff}
+header h1{margin:0;font-size:20px;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+header h1 small{font-size:11px;font-weight:normal;opacity:.9}
+.seg{display:inline-flex;background:rgba(255,255,255,.2);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#fff;padding:6px 12px;border-radius:999px;font-size:14px;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--wood2);font-weight:bold}
+.spacer{flex:1}
+.iconbtn{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
+nav.tabs{display:flex;gap:4px;padding:8px 10px 0;overflow-x:auto;border-bottom:2px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav.tabs button{border:0;background:none;padding:9px 14px;border-radius:12px 12px 0 0;font-size:15px;color:var(--sub);white-space:nowrap}
+nav.tabs button.on{background:var(--card);color:var(--ink);font-weight:bold;box-shadow:0 -1px 0 var(--line) inset;border:2px solid var(--line);border-bottom:2px solid var(--card);margin-bottom:-2px}
+main{max-width:980px;margin:0 auto;padding:12px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px}
+.stage{display:grid;grid-template-columns:minmax(130px,230px) 1fr;gap:12px;align-items:start}
+.recwrap{display:flex;justify-content:center}
+svg.rec{width:100%;max-width:230px;height:auto;max-height:max(280px,calc(100vh - 330px));touch-action:manipulation;user-select:none}
+.info{display:flex;flex-direction:column;gap:10px;min-width:0}
+.namebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notename{font-size:clamp(34px,8vw,60px);font-weight:bold;line-height:1.1;padding:4px 16px;border-radius:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.altname{font-size:15px;color:var(--sub)}
+svg.staff{width:100%;max-width:260px;height:auto;background:var(--ivory);border-radius:12px;border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.big{border:0;background:var(--wood);color:#fff;font-size:20px;font-weight:bold;padding:14px 22px;border-radius:16px;box-shadow:0 4px 0 var(--wood2);touch-action:none;user-select:none;-webkit-user-select:none}
+.big:active,.big.down{transform:translateY(3px);box-shadow:0 1px 0 var(--wood2)}
+.small{border:2px solid var(--line);background:var(--card);padding:8px 14px;border-radius:12px;font-size:15px}
+.small:active{background:var(--line)}
+.tips{font-size:14px;color:var(--sub);line-height:1.6;margin:0}
+.badge{display:inline-block;font-size:12px;padding:3px 8px;border-radius:999px;background:#fff1d6;color:#9a5a12;border:1px solid #f0d29a}
+.badge.thumb{background:#ffe7e3;color:#b03a2e;border-color:#f5b8ae}
+/* 鍵盤 */
+.kbwrap{margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.kb{position:relative;height:124px;min-width:340px;user-select:none;-webkit-user-select:none;touch-action:none}
+.kb .w,.kb .b{position:absolute;top:0;border-radius:0 0 8px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;padding-bottom:6px}
+.kb .w{height:124px;background:#fff;border:1.5px solid #cdbfae;z-index:1}
+.kb .w .dot{width:100%;height:6px;position:absolute;top:0;left:0;border-radius:0}
+.kb .w .lab{font-weight:bold;line-height:1.1;text-align:center}
+.kb .w .oct{font-size:10px;color:var(--sub);line-height:1.1}
+.kb .b{height:76px;background:#3b2f27;color:#fff;z-index:2;font-size:10px;border:1px solid #241b15}
+.kb .on.w{background:#fff3c4;border-color:var(--wood)}
+.kb .on.b{background:var(--wood)}
+/* ゆび→おと */
+.result{font-size:clamp(30px,7vw,52px);font-weight:bold}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--sub);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+/* クイズ */
+.qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.score{font-size:18px;font-weight:bold}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-size:24px;font-weight:bold;padding:14px 6px;border-radius:14px;border:2px solid var(--line);background:#fff}
+.choices button.ok{background:#dff5ea;border-color:var(--ok)}
+.choices button.ng{background:#fde4e1;border-color:var(--ng)}
+.feedback{font-size:22px;font-weight:bold;min-height:32px}
+.feedback.ok{color:var(--ok)}.feedback.ng{color:var(--ng)}
+select{font:inherit;padding:7px 10px;border-radius:10px;border:2px solid var(--line);background:#fff}
+/* きょく */
+textarea{width:100%;font:inherit;font-size:18px;padding:10px;border-radius:12px;border:2px solid var(--line);min-height:70px;resize:vertical}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:2px solid var(--line);border-radius:12px;background:#fff;padding:4px 2px 6px;width:66px;text-align:center;font-size:13px;font-weight:bold}
+.chip svg{width:100%;height:auto;display:block}
+.chip.cur{border-color:var(--wood);background:#fff3c4}
+.chip.bad{opacity:.5;border-style:dashed}
+.chip .nm{display:block;margin-top:2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* いちらん */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.grid .cell{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:6px 4px;text-align:center;cursor:pointer}
+.grid .cell .nm{font-weight:bold;font-size:14px}
+.grid .cell .en{font-size:10px;color:var(--sub)}
+.grid .cell svg{width:100%;height:auto}
+.grid .cell.diff{border-color:#f0b25a;background:#fffaf0}
+.printhead{display:none}
+.foot{text-align:center;font-size:12px;color:var(--sub);padding:18px 10px 26px;line-height:1.7}
+@media (max-width:560px){
+  .stage{grid-template-columns:120px 1fr;gap:8px}
+  header h1 small{display:none}
+  .seg button{padding:5px 9px;font-size:13px}
+  .big{font-size:18px;padding:12px 16px}
+}
+@media print{
+  header,nav.tabs,.noprint,.foot{display:none!important}
+  body,main{background:#fff;padding:0;max-width:none}
+  .panel{display:none!important}
+  #p-list{display:block!important}
+  .printhead{display:block;font-size:16px;font-weight:bold;margin:0 0 8px}
+  .grid{grid-template-columns:repeat(9,1fr);gap:4px}
+  .grid .cell{break-inside:avoid;padding:3px 2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎵 リコユビ <small>リコーダーの指づかいと音</small></h1>
+  <span class="spacer"></span>
+  <div class="seg" id="segInst"><button data-v="s">ソプラノ</button><button data-v="a">アルト</button></div>
+  <div class="seg" id="segSys"><button data-v="b">バロック式</button><button data-v="g">ジャーマン式</button></div>
+  <button class="iconbtn" id="btnSound" title="音のオン・オフ">🔊</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-t="find">おと→ゆび</button>
+  <button data-t="rev">ゆび→おと</button>
+  <button data-t="quiz">クイズ</button>
+  <button data-t="song">きょく</button>
+  <button data-t="list">いちらん</button>
+</nav>
+<main>
+  <!-- おと→ゆび -->
+  <section class="panel" id="p-find">
+    <div class="card">
+      <div class="stage">
+        <div class="recwrap"><svg class="rec" id="recFind"></svg></div>
+        <div class="info">
+          <div class="namebox"><div class="notename" id="findName">ソ</div><div class="altname" id="findAlt"></div></div>
+          <svg class="staff" id="staffFind"></svg>
+          <div class="row" id="findBadges"></div>
+          <div class="row">
+            <button class="big" id="btnPlay">♪ ならす</button>
+            <button class="small" id="btnPrev">◀ ひくく</button>
+            <button class="small" id="btnNext">たかく ▶</button>
+          </div>
+          <p class="tips">けんばんをおすと、指づかいが出て音がなります。おしているあいだ音がつづきます。</p>
+        </div>
+      </div>
+      <div class="kbwrap"><div class="kb" id="kbFind"></div></div>
+    </div>
+  </section>
+
+  <!-- ゆび→おと -->
+  <section class="panel" id="p-rev">
+    <div class="card">
+      <div class="stage">
+        <div class="recwrap"><svg class="rec" id="recRev"></svg></div>
+        <div class="info">
+          <p class="tips">あなをタップして、ふさぐ指をえらんでね。<br>親指のあなと、下の２つあなは「半分」もえらべます。</p>
+          <div class="result" id="revResult">—</div>
+          <div class="altname" id="revAlt"></div>
+          <svg class="staff" id="staffRev"></svg>
+          <div class="row">
+            <button class="big" id="btnRevPlay">♪ ならす</button>
+            <button class="small" id="btnRevClear">ぜんぶあける</button>
+            <button class="small" id="btnRevFill">ぜんぶふさぐ</button>
+          </div>
+          <div class="legend"><span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#3b2f27"/></svg>ふさぐ</span><span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#3b2f27" stroke-width="1.5"/></svg>あける</span><span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#3b2f27" stroke-width="1.5"/><path d="M9 2 A7 7 0 0 0 9 16 Z" fill="#3b2f27"/></svg>半分（サミング）</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- クイズ -->
+  <section class="panel" id="p-quiz">
+    <div class="card">
+      <div class="qhead noprint">
+        <div class="row">
+          <select id="qType"><option value="name">指づかい → 音の名前</option><option value="fing">音の名前 → 指づかい</option></select>
+          <select id="qLevel"><option value="1">はじめ（ソ・ラ・シ・ド・レ）</option><option value="2">ふつう（♯なし）</option><option value="3">ぜんぶ（♯もふくむ）</option></select>
+        </div>
+        <div class="score" id="qScore">0 / 0</div>
+      </div>
+      <div class="stage" style="margin-top:10px">
+        <div class="recwrap"><svg class="rec" id="recQuiz"></svg></div>
+        <div class="info">
+          <div id="qAsk" class="namebox"></div>
+          <svg class="staff" id="staffQuiz"></svg>
+          <div class="choices" id="qChoices"></div>
+          <div class="row" id="qFingBtns">
+            <button class="big" id="qCheck">こたえあわせ</button>
+            <button class="small" id="qClear">ぜんぶあける</button>
+          </div>
+          <div class="feedback" id="qFeedback"></div>
+          <div class="row"><button class="small" id="qHear">♪ 音をきく</button><button class="small" id="qNext">つぎの問題 ▶</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- きょく -->
+  <section class="panel" id="p-song">
+    <div class="card">
+      <p class="tips">ドレミで書くと、指づかいがならびます。「高いミ」「低いド」「ファ♯」のように書けます（「高ミ」「↑ミ」でもOK）。</p>
+      <textarea id="songText">ソ ラ シ ソ ラ シ ソ ラ シ ラ ソ</textarea>
+      <div class="row noprint" style="margin-top:8px">
+        <select id="songPreset">
+          <option value="">れい（えらぶと入ります）</option>
+          <option>ソ ラ シ ソ ラ シ ソ ラ シ ラ ソ</option>
+          <option>シ ラ ソ ラ シ シ シ ラ ラ ラ シ レ レ</option>
+          <option>ド レ ミ ファ ソ ラ シ ド</option>
+          <option>低いド 低いレ ミ ファ ソ ラ シ ド レ 高いミ 高いファ 高いソ 高いラ</option>
+          <option>ソ ミ ミ ファ レ レ ド レ ミ ファ ソ ソ ソ</option>
+        </select>
+        <label class="tips">はやさ <input type="range" id="songTempo" min="50" max="160" value="90"> <span id="songTempoV">90</span></label>
+        <button class="big" id="songPlay">▶ ふく</button>
+      </div>
+      <div class="strip" id="songStrip"></div>
+    </div>
+  </section>
+
+  <!-- いちらん -->
+  <section class="panel" id="p-list">
+    <div class="card">
+      <div class="printhead" id="printHead"></div>
+      <div class="row noprint" style="justify-content:space-between;margin-bottom:8px">
+        <p class="tips">タップで音がなります。オレンジのわくは、バロック式とジャーマン式で指づかいがちがう音です。</p>
+        <button class="small" onclick="window.print()">🖨 いんさつ</button>
+      </div>
+      <div class="grid" id="listGrid"></div>
+    </div>
+  </section>
+</main>
+<div class="foot">リコユビ ｜ ● ふさぐ ○ あける ◐ 半分 ｜ 0 は うらの親指のあな<br>音が出ないときは、iPhone・iPad のマナーモードを切ってください。</div>
+
+<script>
+'use strict';
+// ===== 指づかいデータ =====
+// 8文字：親指(うら) → 1〜7（1〜3 左手、4〜7 右手。6・7 は２つあな）  1=ふさぐ 0=あける h=半分
+// ソプラノとアルトは同じ指の形。いちばん下（ぜんぶふさぐ）がソプラノはド、アルトはファ。
+const FING=[
+ {b:'11111111'},            // 0  ソ:C   ア:F
+ {b:'1111111h'},            // 1
+ {b:'11111110'},            // 2
+ {b:'111111h0'},            // 3
+ {b:'11111100'},            // 4
+ {b:'11111011',g:'11111000'}, // 5  ソ:F
+ {b:'11110110',g:'11110111'}, // 6  ソ:F#
+ {b:'11110000'},            // 7  ソ:G
+ {b:'111011h0',g:'11101100'}, // 8  ソ:G#
+ {b:'11100000'},            // 9  ソ:A
+ {b:'11011000'},            // 10 ソ:A#
+ {b:'11000000'},            // 11 ソ:B
+ {b:'10100000'},            // 12 ソ:C'
+ {b:'01100000'},            // 13
+ {b:'00100000'},            // 14 ソ:D'
+ {b:'00111110'},            // 15
+ {b:'h1111100'},            // 16 ソ:E'
+ {b:'h1111010',g:'h1111000'}, // 17 ソ:F'
+ {b:'h1110100',g:'h1110101'}, // 18 ソ:F#'
+ {b:'h1110000'},            // 19 ソ:G'
+ {b:'h1101000'},            // 20
+ {b:'h1100000'},            // 21 ソ:A'
+ {b:'h1101110'},            // 22
+ {b:'h1101100'},            // 23 ソ:B'
+ {b:'h1001100'},            // 24 ソ:C''
+ {b:'h1011010',bell:true},  // 25 （管の先をふさぐ）
+ {b:'h1011010'},            // 26 ソ:D''
+];
+const INST={s:{name:'ソプラノ',low:60,sound:12},a:{name:'アルト',low:65,sound:0}};
+const PC=['ド','ド♯','レ','レ♯','ミ','ファ','ファ♯','ソ','ソ♯','ラ','ラ♯','シ'];
+const PCF=['','レ♭','','ミ♭','','','ソ♭','','ラ♭','','シ♭',''];
+const EN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const COLORS=['--c0','--c0','--c1','--c1','--c2','--c3','--c3','--c4','--c4','--c5','--c5','--c6'];
+const LETTER=[0,0,1,1,2,3,3,4,4,5,5,6]; // ♯は下の白鍵と同じ位置
+
+const S=Object.assign({inst:'s',sys:'b',sound:true,idx:7,tab:'find'},JSON.parse(localStorage.getItem('rikoyubi.v1')||'{}'));
+const save=()=>localStorage.setItem('rikoyubi.v1',JSON.stringify({inst:S.inst,sys:S.sys,sound:S.sound,idx:S.idx,tab:S.tab}));
+
+const N=FING.length;
+const midiOf=i=>INST[S.inst].low+i;                       // 楽譜に書く音
+const fingOf=i=>(S.sys==='g'&&FING[i].g)||FING[i].b;
+const diffSys=i=>!!FING[i].g;
+function prefix(m){return m<64?'低い':m<76?'':m<88?'高い':'とても高い'}
+function nameOf(i){const m=midiOf(i);return prefix(m)+PC[m%12]}
+function flatOf(i){const m=midiOf(i);return PCF[m%12]?prefix(m)+PCF[m%12]:''}
+function enOf(i){const m=midiOf(i);return EN[m%12]+(Math.floor(m/12)-1)}
+function colorOf(i){return `var(${COLORS[midiOf(i)%12]})`}
+function freqOf(i){return 440*Math.pow(2,(midiOf(i)+INST[S.inst].sound-69)/12)}
+const isSharp=i=>PC[midiOf(i)%12].includes('♯');
+// 指の形 → 音（管の先をふさぐ音は、同じ形のふつうの音を先にする）
+function lookup(f){for(let i=0;i<N;i++)if(fingOf(i)===f&&!FING[i].bell)return i;for(let i=0;i<N;i++)if(fingOf(i)===f)return i;return -1}
+
+// ===== 音 =====
+let AC=null,wave=null,noiseBuf=null;
+function ac(){
+  if(!AC){
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    const real=new Float32Array([0,0,0,0,0,0,0]),imag=new Float32Array([0,1,.14,.1,.035,.025,.01]);
+    wave=AC.createPeriodicWave(real,imag);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
+  }
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+function startTone(freq){
+  if(!S.sound)return null;
+  const a=ac(),t=a.currentTime;
+  const out=a.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.32,t+.035);out.gain.linearRampToValueAtTime(.26,t+.15);
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(freq*5,12000);
+  const o=a.createOscillator();o.setPeriodicWave(wave);o.frequency.setValueAtTime(freq*0.985,t);o.frequency.exponentialRampToValueAtTime(freq,t+.05);
+  const lfo=a.createOscillator();lfo.frequency.value=5.2;const lg=a.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(freq*.004,t+.6);lfo.connect(lg);lg.connect(o.frequency);
+  // 息の音
+  const n=a.createBufferSource();n.buffer=noiseBuf;n.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq*2;bp.Q.value=1.2;
+  const ng=a.createGain();ng.gain.setValueAtTime(.16,t);ng.gain.exponentialRampToValueAtTime(.025,t+.08);
+  n.connect(bp);bp.connect(ng);ng.connect(out);
+  o.connect(lp);lp.connect(out);out.connect(a.destination);
+  o.start(t);lfo.start(t);n.start(t);
+  return {t0:t,stop(min=.45){const now=a.currentTime,end=Math.max(now,t+min);out.gain.cancelScheduledValues(end);out.gain.setValueAtTime(out.gain.value||.26,end);out.gain.linearRampToValueAtTime(0,end+.07);[o,lfo,n].forEach(x=>x.stop(end+.1))}};
+}
+function beep(i,dur=.7){const v=startTone(freqOf(i));if(v)v.stop(dur)}
+
+// ===== リコーダーの図 =====
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const HOLES=[ // x,y,r
+ {x:44,y:118,r:13},{x:110,y:130,r:13},{x:110,y:178,r:13},{x:110,y:226,r:13},
+ {x:110,y:298,r:13},{x:110,y:346,r:13},{x:110,y:394,r:13},{x:110,y:442,r:13}];
+const FINGER=['左手の親指','左手の人さし指','左手の中指','左手のくすり指','右手の人さし指','右手の中指','右手のくすり指','右手の小指'];
+function drawHole(g,k,st,o){
+  const h=HOLES[k];const ink='#3b2f27';
+  const grp=el('g',{'data-k':k},g);
+  if(k>=6){ // ２つあな
+    const big={x:h.x-6,r:h.r*.62},sm={x:h.x+12,r:h.r*.42};
+    el('circle',{cx:h.x+2,cy:h.y,r:h.r+8,fill:'transparent'},grp);
+    for(const [c,on] of [[big,st!=='0'],[sm,st==='1']]){
+      el('circle',{cx:c.x,cy:h.y,r:c.r,fill:on?ink:'#fff',stroke:ink,'stroke-width':o.mini?3:2.4},grp);
+    }
+  }else{
+    el('circle',{cx:h.x,cy:h.y,r:h.r,fill:st==='1'?ink:'#fff',stroke:ink,'stroke-width':o.mini?3.4:2.6},grp);
+    if(st==='h')el('path',{d:`M${h.x} ${h.y-h.r} A${h.r} ${h.r} 0 0 0 ${h.x} ${h.y+h.r} Z`,fill:ink},grp);
+  }
+  if(o.wrong&&o.wrong.includes(k))el('circle',{cx:h.x+(k>=6?2:0),cy:h.y,r:h.r+(k>=6?9:6),fill:'none',stroke:'#d9473b','stroke-width':4,'stroke-dasharray':'5 4'},grp);
+  if(o.edit){grp.style.cursor='pointer';grp.addEventListener('pointerdown',ev=>{ev.preventDefault();o.edit(k)})}
+}
+function drawRec(svg,f,o={}){
+  svg.innerHTML='';
+  svg.setAttribute('viewBox',o.mini?'20 70 130 400':'0 0 220 540');
+  const g=el('g',{},svg);
+  // 本体
+  el('path',{d:'M88 8 Q110 0 132 8 L136 60 Q137 72 132 80 L132 500 Q140 515 140 528 L80 528 Q80 515 88 500 L88 80 Q83 72 84 60 Z',fill:'#fffaf0',stroke:'#c9b48f','stroke-width':2.5},g);
+  el('rect',{x:96,y:28,width:28,height:9,rx:3,fill:'#e7d6b8'},g); // 歌口
+  el('rect',{x:86,y:258,width:48,height:8,rx:3,fill:'#e2cfae'},g); // つなぎめ
+  el('rect',{x:84,y:478,width:52,height:10,rx:3,fill:'#e2cfae'},g);
+  if(!o.mini){
+    el('text',{x:44,y:94,'text-anchor':'middle','font-size':12,fill:'#8a7a6c'},g).textContent='うら';
+    el('line',{x1:58,y1:118,x2:86,y2:122,stroke:'#c9b48f','stroke-width':1.5,'stroke-dasharray':'3 3'},g);
+    el('text',{x:44,y:150,'text-anchor':'middle','font-size':13,'font-weight':'bold',fill:'#8a7a6c'},g).textContent='0';
+    for(let k=1;k<8;k++)el('text',{x:150,y:HOLES[k].y+5,'font-size':13,'font-weight':'bold',fill:'#8a7a6c'},g).textContent=k;
+    // 左手・右手
+    el('path',{d:'M168 112 q8 0 8 8 L176 236 q0 8 -8 8',fill:'none',stroke:'#c0703a','stroke-width':2},g);
+    el('text',{x:190,y:184,'font-size':14,'font-weight':'bold',fill:'#c0703a','writing-mode':'tb'},g).textContent='左手';
+    el('path',{d:'M168 282 q8 0 8 8 L176 452 q0 8 -8 8',fill:'none',stroke:'#c0703a','stroke-width':2},g);
+    el('text',{x:190,y:350,'font-size':14,'font-weight':'bold',fill:'#c0703a','writing-mode':'tb'},g).textContent='右手';
+  }else{
+    // 小さい図：親指はうらなので左にずらして描く
+  }
+  for(let k=0;k<8;k++)drawHole(g,k,f[k],o);
+  if(o.bell&&!o.mini){
+    el('ellipse',{cx:110,cy:530,rx:30,ry:8,fill:'#3b2f27'},g);
+    el('text',{x:110,y:520,'text-anchor':'middle','font-size':11,fill:'#b03a2e'},g).textContent='先をふさぐ';
+  }
+}
+
+// ===== 五線 =====
+function drawStaff(svg,i){
+  svg.innerHTML='';svg.setAttribute('viewBox','0 0 200 120');
+  const base=88,step=5; // 第1線(ミ E4)の y
+  for(let l=0;l<5;l++)el('line',{x1:6,x2:194,y1:base-l*10,y2:base-l*10,stroke:'#6b5a4c','stroke-width':1.3},svg);
+  const clef=el('text',{x:8,y:base+7,'font-size':66,fill:'#3b2f27','font-family':'"Apple Symbols","Segoe UI Symbol","Noto Music",serif'},svg);clef.textContent='𝄞';
+  if(i==null||i<0)return;
+  const m=midiOf(i),oct=Math.floor(m/12)-1,d=oct*7+LETTER[m%12],pos=d-30,y=base-pos*step,x=128;
+  for(let p=-2;p>=pos;p-=2)el('line',{x1:x-13,x2:x+13,y1:base-p*step,y2:base-p*step,stroke:'#6b5a4c','stroke-width':1.3},svg);
+  for(let p=10;p<=pos;p+=2)el('line',{x1:x-13,x2:x+13,y1:base-p*step,y2:base-p*step,stroke:'#6b5a4c','stroke-width':1.3},svg);
+  el('ellipse',{cx:x,cy:y,rx:7.2,ry:5.2,fill:'#3b2f27',transform:`rotate(-20 ${x} ${y})`},svg);
+  if(pos>=4)el('line',{x1:x-6.6,x2:x-6.6,y1:y+1,y2:y+32,stroke:'#3b2f27','stroke-width':1.6},svg);
+  else el('line',{x1:x+6.6,x2:x+6.6,y1:y-1,y2:y-32,stroke:'#3b2f27','stroke-width':1.6},svg);
+  if(isSharp(i))el('text',{x:x-30,y:y+7,'font-size':22,fill:'#3b2f27'},svg).textContent='♯';
+  if(S.inst==='s')el('text',{x:12,y:16,'font-size':10,fill:'#8a7a6c'},svg).textContent='※ソプラノは楽譜より1オクターブ上の音';
+}
+
+// ===== 鍵盤 =====
+function buildKb(box,onDown,getCur){
+  box.innerHTML='';
+  const whites=[];for(let i=0;i<N;i++)if(!isSharp(i))whites.push(i);
+  const W=100/whites.length;
+  const keys={};
+  whites.forEach((i,n)=>{
+    const k=document.createElement('div');k.className='w';k.style.left=(n*W)+'%';k.style.width=W+'%';
+    const m=midiOf(i),p=prefix(m);
+    k.innerHTML=`<div class="dot" style="background:${colorOf(i)}"></div><div class="oct">${p.replace('とても','超')||'&nbsp;'}</div><div class="lab">${PC[m%12]}</div>`;
+    box.appendChild(k);keys[i]=k;
+  });
+  for(let i=0;i<N;i++)if(isSharp(i)){
+    const n=whites.indexOf(i-1);const k=document.createElement('div');k.className='b';
+    k.style.left=((n+1)*W-W*0.32)+'%';k.style.width=(W*0.64)+'%';k.textContent='♯';box.appendChild(k);keys[i]=k;
+  }
+  let v=null;
+  const up=()=>{if(v){v.stop(.35);v=null}};
+  for(const i in keys){
+    keys[i].addEventListener('pointerdown',e=>{e.preventDefault();up();onDown(+i);v=startTone(freqOf(+i))});
+  }
+  box.addEventListener('pointerup',up);box.addEventListener('pointerleave',up);box.addEventListener('pointercancel',up);
+  box._mark=()=>{const c=getCur();for(const i in keys)keys[i].classList.toggle('on',+i===c)};
+  box._mark();
+  // 選んだ鍵盤が見えるように
+  return keys;
+}
+
+// ===== おと→ゆび =====
+function holdBtn(btn,getIdx){
+  let v=null;
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();const i=getIdx();if(i<0)return;btn.classList.add('down');v=startTone(freqOf(i))});
+  const up=()=>{btn.classList.remove('down');if(v){v.stop(.6);v=null}};
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>btn.addEventListener(t,up));
+}
+function badges(box,i){
+  const f=fingOf(i);box.innerHTML='';
+  const add=(t,c)=>{const s=document.createElement('span');s.className='badge'+(c?' '+c:'');s.textContent=t;box.appendChild(s)};
+  if(f[0]==='h')add('サミング：親指を少しあける','thumb');
+  if(f[0]==='0')add('親指はあける','thumb');
+  if(f[6]==='h'||f[7]==='h')add('２つあなの片方だけふさぐ');
+  if(FING[i].bell)add('管の先をひざなどでふさぐ');
+  if(diffSys(i))add('バロック式とジャーマン式でちがう');
+}
+function renderFind(){
+  const i=S.idx;
+  drawRec($('#recFind'),fingOf(i),{bell:FING[i].bell});
+  const nm=$('#findName');nm.textContent=nameOf(i);nm.style.background=colorOf(i);
+  $('#findAlt').innerHTML=[flatOf(i),enOf(i),INST[S.inst].name+'・'+(S.sys==='b'?'バロック式':'ジャーマン式')].filter(Boolean).join('<br>');
+  drawStaff($('#staffFind'),i);badges($('#findBadges'),i);
+  $('#kbFind')._mark&&$('#kbFind')._mark();
+}
+function selectFind(i){S.idx=Math.max(0,Math.min(N-1,i));save();renderFind()}
+
+// ===== ゆび→おと =====
+let revF='11110000';
+function renderRev(){
+  drawRec($('#recRev'),revF,{edit:k=>{
+    const cur=revF[k];const nx=(k===0||k>=6)?{0:'1',1:'h',h:'0'}[cur]:(cur==='1'?'0':'1');
+    revF=revF.slice(0,k)+nx+revF.slice(k+1);renderRev();
+    const i=lookup(revF);if(i>=0)beep(i,.5);
+  }});
+  const i=lookup(revF);const r=$('#revResult');
+  if(i>=0){r.textContent=nameOf(i);r.style.color=colorOf(i);r.style.fontSize='';$('#revAlt').innerHTML=[flatOf(i),enOf(i)].filter(Boolean).join('　')+(fingOf(i)===FING[N-1].b&&S.sys?'<br>（この形で管の先をふさぐと '+nameOf(N-2)+'）':'');drawStaff($('#staffRev'),i)}
+  else{r.textContent='この形の音はないよ';r.style.color='var(--sub)';r.style.fontSize='22px';$('#revAlt').textContent='よく使う指づかいの中には見つかりませんでした';drawStaff($('#staffRev'),-1)}
+}
+
+// ===== クイズ =====
+const Q={ok:0,n:0,i:-1,done:false,f:'00000000',prev:-1};
+function pool(){
+  const lv=$('#qLevel').value,out=[];
+  for(let i=0;i<N;i++){
+    if(FING[i].bell)continue;
+    const m=midiOf(i),pc=m%12;
+    if(lv==='1'){ // ソラシドレ（ソプラノのはじめに習う音）
+      const ok=S.inst==='s'?[67,69,71,72,74].includes(m):[72,74,76,77,79].includes(m);
+      if(ok)out.push(i);
+    }else if(lv==='2'){if(!isSharp(i))out.push(i)}
+    else out.push(i);
+  }
+  return out;
+}
+function newQ(){
+  const p=pool();let i;do{i=p[Math.floor(Math.random()*p.length)]}while(p.length>1&&i===Q.prev);
+  Q.i=i;Q.prev=i;Q.done=false;Q.f='00000000';Q.showAns=false;$('#qCheck').textContent='こたえあわせ';
+  $('#qFeedback').textContent='';$('#qFeedback').className='feedback';
+  renderQ();
+}
+function renderQ(){
+  const t=$('#qType').value,i=Q.i;
+  $('#qScore').textContent=`${Q.ok} / ${Q.n}`;
+  const ask=$('#qAsk');
+  if(t==='name'){
+    drawRec($('#recQuiz'),fingOf(i),{});
+    ask.innerHTML='<div class="tips">この指づかいの音は？</div>';
+    drawStaff($('#staffQuiz'),Q.done?i:-1);
+    $('#qFingBtns').style.display='none';$('#qChoices').style.display='';
+    const box=$('#qChoices');box.innerHTML='';
+    const p=pool();const opts=new Set([i]);
+    const near=p.filter(x=>x!==i).sort((a,b)=>Math.abs(a-i)-Math.abs(b-i)+(Math.random()-.5)*6);
+    for(const x of near){if(opts.size>=4)break;if(![...opts].some(y=>nameOf(y)===nameOf(x)))opts.add(x)}
+    [...opts].sort(()=>Math.random()-.5).forEach(x=>{
+      const b=document.createElement('button');b.textContent=nameOf(x);
+      if(Q.done&&x===i)b.className='ok';
+      b.onclick=()=>{if(Q.done)return;Q.done=true;Q.n++;
+        if(x===i){Q.ok++;b.className='ok';fb(true)}else{b.className='ng';fb(false)}
+        [...box.children].forEach(c=>{if(c.textContent===nameOf(i))c.className='ok'});
+        drawStaff($('#staffQuiz'),i);$('#qScore').textContent=`${Q.ok} / ${Q.n}`;beep(i,.8)};
+      box.appendChild(b);
+    });
+  }else{
+    $('#qFingBtns').style.display='';$('#qChoices').style.display='none';
+    ask.innerHTML=`<div class="notename" style="background:${colorOf(i)}">${nameOf(i)}</div><div class="tips">の指づかいを<br>あなをタップして作ろう</div>`;
+    drawStaff($('#staffQuiz'),i);
+    const want=fingOf(i);
+    const wrong=Q.done?[...Array(8).keys()].filter(k=>Q.f[k]!==want[k]):null;
+    drawRec($('#recQuiz'),Q.done&&Q.showAns?want:Q.f,{wrong:Q.showAns?wrong:null,edit:Q.done?null:k=>{
+      const cur=Q.f[k];const nx=(k===0||k>=6)?{0:'1',1:'h',h:'0'}[cur]:(cur==='1'?'0':'1');
+      Q.f=Q.f.slice(0,k)+nx+Q.f.slice(k+1);renderQ();
+    }});
+  }
+}
+function fb(ok){const f=$('#qFeedback');f.className='feedback '+(ok?'ok':'ng');f.textContent=ok?'⭕ せいかい！':'❌ ざんねん… せいかいは「'+nameOf(Q.i)+'」'}
+
+// ===== きょく =====
+const RE=/(とても高い|超|高い|低い|高|低|↑|↓)?\s*(ド|レ|ミ|ファ|ソ|ラ|シ|[CDEFGAB])\s*(♯|#|＃|♭|ｂ|b)?\s*([2-7])?/g;
+const BASE={'ド':0,'レ':2,'ミ':4,'ファ':5,'ソ':7,'ラ':9,'シ':11,C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function parseSong(txt){
+  const out=[];let m;RE.lastIndex=0;
+  while((m=RE.exec(txt))){
+    let pc=BASE[m[2]];if(m[3])pc+=/[♯#＃]/.test(m[3])?1:-1;pc=(pc+12)%12;
+    let want={'とても高い':'とても高い','超':'とても高い','高い':'高い','高':'高い','↑':'高い','低い':'低い','低':'低い','↓':'低い'}[m[1]]||'';
+    let idx=-1;
+    if(m[4]&&/[A-G]/.test(m[2])){const mm=(+m[4]+1)*12+pc;idx=mm-INST[S.inst].low;if(idx<0||idx>=N)idx=-1}
+    else{
+      for(let i=0;i<N;i++){const mi=midiOf(i);if(mi%12===pc&&prefix(mi)===want&&!FING[i].bell){idx=i;break}}
+      if(idx<0&&!want)for(let i=0;i<N;i++){if(midiOf(i)%12===pc&&!FING[i].bell){idx=i;break}} // 書き方がちがっても近い音に
+    }
+    // ♭で書いたら名前もそのまま見せる
+    out.push({src:m[0].replace(/\s/g,''),i:idx});
+  }
+  return out;
+}
+let songItems=[],songTimer=null;
+function renderSong(){
+  songItems=parseSong($('#songText').value);
+  const box=$('#songStrip');box.innerHTML='';
+  songItems.forEach((it,n)=>{
+    const c=document.createElement('div');c.className='chip'+(it.i<0?' bad':'');
+    if(it.i>=0){const s=document.createElementNS(NS,'svg');drawRec(s,fingOf(it.i),{mini:true});c.appendChild(s);
+      const nm=document.createElement('span');nm.className='nm';nm.textContent=(/[♭ｂb]$|[♭ｂ]/.test(it.src)&&flatOf(it.i))||nameOf(it.i);nm.style.color=colorOf(it.i);c.appendChild(nm);
+      c.onclick=()=>{stopSong();markChip(n);beep(it.i,.6)};
+    }else{c.innerHTML=`<span class="nm" style="padding-top:20px">${it.src}</span><span class="tips" style="font-size:10px">ないよ</span>`}
+    box.appendChild(c);
+  });
+}
+function markChip(n){[...$('#songStrip').children].forEach((c,k)=>c.classList.toggle('cur',k===n));const c=$('#songStrip').children[n];if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function stopSong(){if(songTimer){clearTimeout(songTimer);songTimer=null}$('#songPlay').textContent='▶ ふく'}
+function playSong(){
+  if(songTimer){stopSong();return}
+  renderSong();const list=songItems.map((it,n)=>({...it,n})).filter(it=>it.i>=0);if(!list.length)return;
+  ac();$('#songPlay').textContent='■ とめる';
+  const beat=60/(+$('#songTempo').value);let k=0;
+  const step=()=>{if(k>=list.length){stopSong();markChip(-1);return}const it=list[k++];markChip(it.n);beep(it.i,beat*.85);songTimer=setTimeout(step,beat*1000)};
+  step();
+}
+
+// ===== いちらん =====
+function renderList(){
+  const g=$('#listGrid');g.innerHTML='';
+  $('#printHead').textContent=`リコーダー指づかい表（${INST[S.inst].name}・${S.sys==='b'?'バロック式':'ジャーマン式'}）　● ふさぐ ○ あける ◐ 半分　左はしの あな＝うらの親指`;
+  for(let i=0;i<N;i++){
+    const c=document.createElement('div');c.className='cell'+(diffSys(i)?' diff':'');
+    const s=document.createElementNS(NS,'svg');drawRec(s,fingOf(i),{mini:true});
+    c.innerHTML=`<div class="nm" style="color:${colorOf(i)}">${nameOf(i)}</div><div class="en">${enOf(i)}${FING[i].bell?'・先をふさぐ':''}</div>`;
+    c.appendChild(s);c.onclick=()=>beep(i,.8);g.appendChild(c);
+  }
+}
+
+// ===== 全体 =====
+function $(q){return document.querySelector(q)}
+function renderAll(){
+  document.querySelectorAll('#segInst button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.inst));
+  document.querySelectorAll('#segSys button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.sys));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+S.tab));
+  $('#btnSound').textContent=S.sound?'🔊':'🔇';
+  buildKb($('#kbFind'),i=>selectFind(i),()=>S.idx);
+  renderFind();renderRev();renderSong();renderList();
+  if(Q.i<0)newQ();else renderQ();
+}
+document.querySelectorAll('#segInst button').forEach(b=>b.onclick=()=>{S.inst=b.dataset.v;save();Q.i=-1;renderAll()});
+document.querySelectorAll('#segSys button').forEach(b=>b.onclick=()=>{S.sys=b.dataset.v;save();renderAll()});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;save();stopSong();renderAll()});
+$('#btnSound').onclick=()=>{S.sound=!S.sound;save();$('#btnSound').textContent=S.sound?'🔊':'🔇'};
+holdBtn($('#btnPlay'),()=>S.idx);
+holdBtn($('#btnRevPlay'),()=>lookup(revF));
+$('#btnPrev').onclick=()=>{selectFind(S.idx-1);beep(S.idx)};
+$('#btnNext').onclick=()=>{selectFind(S.idx+1);beep(S.idx)};
+$('#btnRevClear').onclick=()=>{revF='00000000';renderRev()};
+$('#btnRevFill').onclick=()=>{revF='11111111';renderRev();beep(0)};
+$('#qType').onchange=newQ;$('#qLevel').onchange=newQ;$('#qNext').onclick=newQ;
+$('#qHear').onclick=()=>beep(Q.i,.9);
+$('#qClear').onclick=()=>{if(!Q.done){Q.f='00000000';renderQ()}};
+$('#qCheck').onclick=()=>{
+  if(Q.done){newQ();return}
+  Q.done=true;Q.n++;const ok=Q.f===fingOf(Q.i);if(ok)Q.ok++;Q.showAns=!ok;
+  const f=$('#qFeedback');f.className='feedback '+(ok?'ok':'ng');
+  f.textContent=ok?'⭕ せいかい！':'❌ おしい！ 正しい形を出したよ（赤い点線がちがったあな）';
+  renderQ();beep(Q.i,.9);$('#qCheck').textContent='つぎへ ▶';
+};
+$('#songText').addEventListener('input',()=>{stopSong();renderSong()});
+$('#songPreset').onchange=e=>{if(e.target.value){$('#songText').value=e.target.value;stopSong();renderSong()}e.target.value=''};
+$('#songTempo').oninput=e=>$('#songTempoV').textContent=e.target.value;
+$('#songPlay').onclick=playSong;
+document.addEventListener('keydown',e=>{
+  if(S.tab!=='find'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();selectFind(S.idx+1);beep(S.idx)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();selectFind(S.idx-1);beep(S.idx)}
+  if(e.key===' '){e.preventDefault();beep(S.idx)}
+});
+renderAll();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

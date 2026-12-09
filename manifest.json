@@ -1,0 +1,17 @@
+{
+  "name": "リコユビ｜リコーダーの指づかいと音",
+  "short_name": "リコユビ",
+  "description": "リコーダーの指づかいと音がすぐ分かるアプリ。音から指づかい、指づかいから音、クイズ、曲の指づかい、運指表。ソプラノ・アルト、バロック式・ジャーマン式。",
+  "id": "/rikoyubi/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf6ee",
+  "theme_color": "#c0703a",
+  "lang": "ja",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
